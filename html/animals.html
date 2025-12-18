@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animals - SafariLearn</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/Index.css">
+    <style>
+        /* Override for profile link in header */
+        .auth-buttons a,
+        .auth-buttons a:link,
+        .auth-buttons a:visited,
+        .auth-buttons a:active,
+        .auth-buttons a:hover,
+        .auth-buttons a:focus {
+            color: white !important;
+            text-decoration: none !important;
+            border-bottom: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 30px auto;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(42, 107, 68, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .results-info {
+            text-align: center;
+            margin: 20px 0;
+            color: var(--dark);
+            font-size: 1.1rem;
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .loading-spinner.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            color: #bdbdbd;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #757575;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-paw"></i>
+                <span>SafariLearn</span>
+            </div>
+            <div class="mobile-menu-toggle" style="display: none;">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="Index.html">Home</a></li>
+                    <li><a href="animals.html" class="active">Animals</a></li>
+                    <li><a href="quizzes.html">Quizzes</a></li>
+                    <li><a href="badges.html">Badges</a></li>
+                    <li><a href="About.html">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="auth-buttons">
+                <button class="btn btn-outline" id="loginBtn">Log In</button>
+                <button class="btn btn-primary" id="signupBtn">Sign Up</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="animals" id="animals">
+        <div class="container">
+            <div class="section-header">
+                <h2>Meet Our Animals</h2>
+                <p>Explore profiles of Africa's incredible wildlife species</p>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="search-container">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search animals by name...">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+
+            <!-- Category Filters -->
+            <div class="category-filters">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="mammal">Mammals</button>
+                <button class="filter-btn" data-filter="bird">Birds</button>
+                <button class="filter-btn" data-filter="reptile">Reptiles</button>
+                <button class="filter-btn" data-filter="endangered">Endangered</button>
+                <button class="filter-btn" data-filter="vulnerable">Vulnerable</button>
+            </div>
+
+            <!-- Results Info -->
+            <div class="results-info" id="resultsInfo"></div>
+
+            <!-- Loading Spinner -->
+            <div class="loading-spinner" id="loadingSpinner">
+                <div class="spinner"></div>
+                <p>Loading animals...</p>
+            </div>
+
+            <!-- Animals Grid -->
+            <div class="animals-grid" id="animalsGrid">
+                <!-- Animals will be loaded here dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container footer-content">
+            <div class="logo">
+                <i class="fas fa-paw"></i>
+                <span>SafariLearn</span>
+            </div>
+            <p>Empowering wildlife education through interactive learning</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+            <p>&copy; 2025 SafariLearn. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/Index.js"></script>
+    <script>
+        let allAnimals = [];
+        let currentFilter = 'all';
+        let searchTerm = '';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadAnimals();
+            setupEventListeners();
+        });
+
+        async function loadAnimals() {
+            const grid = document.getElementById('animalsGrid');
+            const spinner = document.getElementById('loadingSpinner');
+
+            spinner.classList.add('active');
+            grid.innerHTML = '';
+
+            try {
+                const response = await fetch('../php/get_animals.php');
+                const result = await response.json();
+
+                spinner.classList.remove('active');
+
+                if (result.success && result.data.length > 0) {
+                    allAnimals = result.data;
+                    displayAnimals(allAnimals);
+                } else {
+                    showEmptyState('No animals found', 'Add some animals via the Admin Dashboard to get started!');
+                }
+            } catch (error) {
+                console.error('Error loading animals:', error);
+                spinner.classList.remove('active');
+                showEmptyState('Connection Error', 'Unable to load animals. Please check your server connection.');
+            }
+        }
+
+        function displayAnimals(animals) {
+            const grid = document.getElementById('animalsGrid');
+            const resultsInfo = document.getElementById('resultsInfo');
+
+            if (animals.length === 0) {
+                showEmptyState('No matches found', 'Try adjusting your search or filter.');
+                resultsInfo.textContent = '';
+                return;
+            }
+
+            resultsInfo.textContent = `Showing ${animals.length} animal${animals.length !== 1 ? 's' : ''}`;
+
+            grid.innerHTML = animals.map(animal => `
+                <div class="animal-card" data-category="${animal.category?.toLowerCase()}" data-status="${animal.conservation_status?.toLowerCase()}">
+                    <div class="animal-image">
+                        <img src="${animal.image_url || 'https://via.placeholder.com/600x400?text=No+Image'}" 
+                             alt="${animal.name}"
+                             loading="lazy">
+                    </div>
+                    <div class="animal-info">
+                        <h3>${animal.name}</h3>
+                        <span class="conservation-status status-${animal.conservation_status?.toLowerCase()}">${animal.conservation_status || 'Unknown'}</span>
+                        <p>${animal.description ? animal.description.substring(0, 100) + '...' : 'No description available.'}</p>
+                        <a href="AnimalProfile.html?id=${animal.id}" class="btn btn-primary" style="margin-top: 15px; display:inline-block;">View Profile</a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showEmptyState(title, message) {
+            const grid = document.getElementById('animalsGrid');
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-paw"></i>
+                    </div>
+                    <h3>${title}</h3>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+
+        function filterAndSearch() {
+            let filtered = allAnimals;
+
+            // Apply category filter
+            if (currentFilter !== 'all') {
+                if (currentFilter === 'endangered' || currentFilter === 'vulnerable') {
+                    filtered = filtered.filter(animal =>
+                        animal.conservation_status?.toLowerCase() === currentFilter
+                    );
+                } else {
+                    filtered = filtered.filter(animal =>
+                        animal.category?.toLowerCase() === currentFilter
+                    );
+                }
+            }
+
+            // Apply search filter
+            if (searchTerm) {
+                filtered = filtered.filter(animal =>
+                    animal.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    animal.scientific_name?.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+            }
+
+            displayAnimals(filtered);
+        }
+
+        function setupEventListeners() {
+            // Filter buttons
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter = this.getAttribute('data-filter');
+                    filterAndSearch();
+                });
+            });
+
+            // Search input
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', function (e) {
+                searchTerm = e.target.value;
+                filterAndSearch();
+            });
+        }
+    </script>
+    <script src="../js/mobile-menu.js"></script>
+
+</body>
+
+</html>

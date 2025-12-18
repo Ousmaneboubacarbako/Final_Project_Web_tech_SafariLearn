@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - SafariLearn</title>
+    <meta name="description" content="View your SafariLearn profile, achievements, and learning progress">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/Index.css">
+    <style>
+        /* Override for profile link in header */
+        .auth-buttons a,
+        .auth-buttons a:link,
+        .auth-buttons a:visited,
+        .auth-buttons a:active,
+        .auth-buttons a:hover,
+        .auth-buttons a:focus {
+            color: white !important;
+            text-decoration: none !important;
+            border-bottom: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        .profile-section {
+            padding: 60px 0;
+            min-height: calc(100vh - 200px);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,165.3C1248,171,1344,149,1392,138.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat;
+            background-size: cover;
+            background-position: bottom;
+            pointer-events: none;
+        }
+
+        .profile-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .profile-header {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            position: relative;
+            overflow: hidden;
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(42, 107, 68, 0.3);
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .profile-avatar::after {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            opacity: 0.3;
+            z-index: -1;
+            animation: pulse 2s ease infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.3;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 0.1;
+            }
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-info h1 {
+            font-size: 2.2rem;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-level {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(255, 165, 0, 0.3);
+        }
+
+        .profile-info p {
+            color: var(--dark);
+            opacity: 0.7;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .member-since {
+            font-size: 0.9rem;
+            color: var(--dark);
+            opacity: 0.6;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .stat-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .stat-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .stat-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .stat-card:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .stat-card:nth-child(1) .stat-icon {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .stat-card:nth-child(2) .stat-icon {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .stat-card:nth-child(3) .stat-icon {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+
+        .stat-card:nth-child(4) .stat-icon {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            color: var(--dark);
+            opacity: 0.7;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+        }
+
+        .stat-subtext {
+            font-size: 0.85rem;
+            color: var(--dark);
+            opacity: 0.6;
+        }
+
+        .level-progress {
+            margin-top: 15px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 10px;
+            background: var(--light);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #43e97b, #38f9d7);
+            border-radius: 10px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .content-section {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            animation: fadeInUp 0.6s ease 0.5s forwards;
+            opacity: 0;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--primary-dark);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--light);
+        }
+
+        .section-title i {
+            color: var(--primary);
+            font-size: 1.6rem;
+        }
+
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .badge-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .badge-card::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .badge-card:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .badge-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .badge-card i {
+            font-size: 3rem;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .badge-card h4 {
+            font-size: 1.05rem;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .badge-card p {
+            font-size: 0.85rem;
+            color: var(--dark);
+            opacity: 0.8;
+            position: relative;
+            z-index: 1;
+        }
+
+        .earned-date {
+            font-size: 0.75rem;
+            color: var(--dark);
+            opacity: 0.6;
+            margin-top: 8px;
+            font-style: italic;
+            position: relative;
+            z-index: 1;
+        }
+
+        .quiz-history {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .quiz-item {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            border-left: 5px solid transparent;
+        }
+
+        .quiz-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .quiz-item.beginner {
+            border-left-color: #4CAF50;
+        }
+
+        .quiz-item.intermediate {
+            border-left-color: #FF9800;
+        }
+
+        .quiz-item.advanced {
+            border-left-color: #F44336;
+        }
+
+        .quiz-item-info h4 {
+            font-size: 1.15rem;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+        }
+
+        .quiz-item-meta {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+            color: var(--dark);
+            opacity: 0.7;
+        }
+
+        .quiz-item-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .quiz-item-score {
+            text-align: right;
+        }
+
+        .score-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .score-badge.excellent {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: white;
+        }
+
+        .score-badge.good {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+        }
+
+        .score-badge.fair {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+        }
+
+        .loading-container {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .loading-spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--dark);
+            opacity: 0.7;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+                padding: 30px 20px;
+            }
+
+            .profile-info h1 {
+                flex-direction: column;
+                font-size: 1.8rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .badges-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+
+            .quiz-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .quiz-item-score {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-paw"></i>
+                <span>SafariLearn</span>
+            </div>
+            <div class="mobile-menu-toggle" style="display: none;">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="Index.html">Home</a></li>
+                    <li><a href="animals.html">Animals</a></li>
+                    <li><a href="quizzes.html">Quizzes</a></li>
+                    <li><a href="badges.html">Badges</a></li>
+                    <li><a href="About.html">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="auth-buttons">
+                <button class="btn btn-outline" id="loginBtn">Log In</button>
+                <button class="btn btn-primary" id="signupBtn">Sign Up</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="profile-section">
+        <div class="profile-container">
+            <!-- Loading State -->
+            <div class="loading-container" id="loadingContainer">
+                <div class="loading-spinner"></div>
+                <p>Loading your profile...</p>
+            </div>
+
+            <!-- Profile Content -->
+            <div id="profileContent" style="display: none;">
+                <!-- Profile Header -->
+                <div class="profile-header">
+                    <div class="profile-avatar" id="profileAvatar">
+                        U
+                    </div>
+                    <div class="profile-info">
+                        <h1>
+                            <span id="userName">User Name</span>
+                            <span class="user-level">
+                                <i class="fas fa-star"></i>
+                                Level <span id="userLevel">1</span>
+                            </span>
+                        </h1>
+                        <p id="userEmail">user@example.com</p>
+                        <div class="member-since">
+                            <i class="fas fa-calendar-alt"></i>
+                            Member since <span id="memberSince">January 2024</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                        <div class="stat-label">Total Points</div>
+                        <div class="stat-value" id="totalPoints">0</div>
+                        <div class="level-progress">
+                            <div class="stat-subtext" id="pointsToNextLevel">0 points to next level</div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-fill" id="levelProgress" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="stat-label">Badges Earned</div>
+                        <div class="stat-value" id="badgeCount">0</div>
+                        <div class="stat-subtext">Achievements unlocked</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="stat-label">Quizzes Completed</div>
+                        <div class="stat-value" id="quizCount">0</div>
+                        <div class="stat-subtext">Learning journey</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-label">Average Score</div>
+                        <div class="stat-value" id="avgScore">0%</div>
+                        <div class="stat-subtext">Overall performance</div>
+                    </div>
+                </div>
+
+                <!-- Recent Quizzes Section -->
+                <div class="content-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-history"></i>
+                        Recent Quiz History
+                    </h2>
+                    <div class="quiz-history" id="quizHistory">
+                        <!-- Quiz history will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Badges Section -->
+                <div class="content-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-award"></i>
+                        My Badges
+                    </h2>
+                    <div class="badges-grid" id="badgesGrid">
+                        <!-- Badges will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container footer-content">
+            <div class="logo">
+                <i class="fas fa-paw"></i>
+                <span>SafariLearn</span>
+            </div>
+            <p>Empowering wildlife education through interactive learning</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+            <p>&copy; 2025 SafariLearn. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/auth.js?v=2.1"></script>
+    <script src="../js/Index.js?v=2.1"></script>
+    <script>
+        // Protect Profile page
+        Auth.protectPage();
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadUserProfile();
+        });
+
+        async function loadUserProfile() {
+            try {
+                const response = await fetch('../php/get_user_profile.php');
+                const result = await response.json();
+
+                if (result.success) {
+                    displayProfile(result);
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                document.getElementById('loadingContainer').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Unable to load profile. Please try again.</p>
+                        <button class="btn btn-primary" onclick="location.reload()">
+                            <i class="fas fa-redo"></i> Retry
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function displayProfile(data) {
+            const { user, stats, recent_quizzes, badges } = data;
+
+            // Hide loading, show content
+            document.getElementById('loadingContainer').style.display = 'none';
+            document.getElementById('profileContent').style.display = 'block';
+
+            // Profile Header
+            const initials = user.username.substring(0, 2).toUpperCase();
+            document.getElementById('profileAvatar').textContent = initials;
+            document.getElementById('userName').textContent = user.username;
+            document.getElementById('userEmail').textContent = user.email;
+            document.getElementById('userLevel').textContent = stats.level;
+
+            // Format member since date
+            const memberDate = new Date(user.created_at);
+            const options = { year: 'numeric', month: 'long' };
+            document.getElementById('memberSince').textContent = memberDate.toLocaleDateString('en-US', options);
+
+            // Stats
+            document.getElementById('totalPoints').textContent = stats.total_points.toLocaleString();
+            document.getElementById('badgeCount').textContent = stats.badge_count;
+            document.getElementById('quizCount').textContent = stats.quiz_count;
+            document.getElementById('avgScore').textContent = Math.round(stats.avg_score) + '%';
+            document.getElementById('pointsToNextLevel').textContent =
+                `${stats.points_to_next_level} points to Level ${stats.level + 1}`;
+
+            // Level progress bar
+            const currentLevelPoints = stats.total_points % 100;
+            const progressPercentage = (currentLevelPoints / 100) * 100;
+            setTimeout(() => {
+                document.getElementById('levelProgress').style.width = progressPercentage + '%';
+            }, 100);
+
+            // Recent Quizzes
+            const quizHistoryContainer = document.getElementById('quizHistory');
+            if (recent_quizzes && recent_quizzes.length > 0) {
+                quizHistoryContainer.innerHTML = recent_quizzes.map(quiz => {
+                    const scoreClass = quiz.percentage >= 90 ? 'excellent' :
+                        quiz.percentage >= 70 ? 'good' : 'fair';
+                    const completedDate = new Date(quiz.completed_at).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    });
+
+                    return `
+                        <div class="quiz-item ${quiz.difficulty}">
+                            <div class="quiz-item-info">
+                                <h4>${quiz.quiz_title}</h4>
+                                <div class="quiz-item-meta">
+                                    <span><i class="fas fa-layer-group"></i> ${quiz.difficulty}</span>
+                                    <span><i class="fas fa-question-circle"></i> ${quiz.total_questions} questions</span>
+                                    <span><i class="fas fa-calendar"></i> ${completedDate}</span>
+                                </div>
+                            </div>
+                            <div class="quiz-item-score">
+                                <div class="score-badge ${scoreClass}">${Math.round(quiz.percentage)}%</div>
+                                <div class="stat-subtext">${quiz.score} points earned</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                quizHistoryContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>No quiz history yet</p>
+                        <a href="quizzes.html" class="btn btn-primary">
+                            <i class="fas fa-brain"></i> Take Your First Quiz
+                        </a>
+                    </div>
+                `;
+            }
+
+            // Badges
+            const badgesContainer = document.getElementById('badgesGrid');
+            if (badges && badges.length > 0) {
+                badgesContainer.innerHTML = badges.map(badge => {
+                    const earnedDate = new Date(badge.earned_at).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    });
+
+                    return `
+                        <div class="badge-card">
+                            <i class="${badge.icon}" style="color: ${badge.color};"></i>
+                            <h4>${badge.name}</h4>
+                            <p>${badge.description}</p>
+                            <div class="earned-date">Earned on ${earnedDate}</div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                badgesContainer.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <i class="fas fa-medal"></i>
+                        <p>No badges earned yet</p>
+                        <a href="quizzes.html" class="btn btn-primary">
+                            <i class="fas fa-trophy"></i> Earn Your First Badge
+                        </a>
+                    </div>
+                `;
+            }
+        }
+    </script>
+    <script src="../js/mobile-menu.js"></script>
+</body>
+
+</html>

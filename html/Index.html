@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafariLearn - Discover African Wildlife</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/Index.css">
+    <style>
+        /* Override for profile link in header */
+        .auth-buttons a,
+        .auth-buttons a:link,
+        .auth-buttons a:visited,
+        .auth-buttons a:active,
+        .auth-buttons a:hover,
+        .auth-buttons a:focus {
+            color: white !important;
+            text-decoration: none !important;
+            border-bottom: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-paw"></i>
+                <span>SafariLearn</span>
+            </div>
+            <div class="mobile-menu-toggle" style="display: none;">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="Index.html">Home</a></li>
+                    <li><a href="animals.html">Animals</a></li>
+                    <li><a href="quizzes.html">Quizzes</a></li>
+                    <li><a href="badges.html">Badges</a></li>
+                    <li><a href="About.html" class="active">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="auth-buttons">
+                <button class="btn btn-outline" id="loginBtn">Log In</button>
+                <button class="btn btn-primary" id="signupBtn">Sign Up</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container hero-content">
+            <h1>Discover the Wonders of African Wildlife</h1>
+            <p>Engaging, interactive education about Africa's incredible animals, their habitats, and conservation
+                efforts</p>
+            <a href="#animals" class="cta-button">Explore Animals</a>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>Why SafariLearn?</h2>
+                <p>Our platform makes wildlife education interactive, visual, and accessible for everyone</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-info-circle"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Animal Facts</h3>
+                        <p>Comprehensive profiles with habitat, diet, behavior, and conservation status information</p>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-photo-video"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Educational Videos</h3>
+                        <p>Short, engaging videos showing animals in their natural habitats with expert commentary</p>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-gamepad"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Interactive Quizzes</h3>
+                        <p>Test your knowledge and earn badges while learning about African wildlife</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-content">
+            <div class="logo">
+                <i class="fas fa-paw"></i>
+                <span>SafariLearn</span>
+            </div>
+            <p>Empowering wildlife education through interactive learning</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+            <p>&copy; 2025 SafariLearn. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/Index.js"></script>
+    <script src="../js/mobile-menu.js"></script>
+</body>
+
+</html>

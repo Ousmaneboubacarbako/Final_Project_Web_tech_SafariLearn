@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - SafariLearn</title>
+    <meta name="description" content="Manage animals, quizzes, users and view statistics">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/Index.css">
+    <style>
+        .admin-section {
+            padding: 60px 0;
+            min-height: calc(100vh - 200px);
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        }
+
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .admin-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .admin-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .admin-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Tabs Navigation */
+        .admin-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--primary);
+            border-color: white;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: var(--dark);
+            opacity: 0.7;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-card .icon {
+            font-size: 2rem;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+
+        /* Content Cards */
+        .content-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+        }
+
+        .content-card h2 {
+            color: var(--primary-dark);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(42, 107, 68, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Data Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .data-table thead {
+            background: var(--light);
+        }
+
+        .data-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary-dark);
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--light);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-edit {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #45a049;
+        }
+
+        .btn-delete {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #da190b;
+        }
+
+        .btn-view {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #0b7dda;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--dark);
+            opacity: 0.6;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .admin-tabs {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                width: 100%;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .data-table {
+                font-size: 0.85rem;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-paw"></i>
+                <span>SafariLearn</span>
+            </div>
+            <div class="mobile-menu-toggle" style="display: none;">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="Index.html">Home</a></li>
+                    <li><a href="animals.html">Animals</a></li>
+                    <li><a href="quizzes.html">Quizzes</a></li>
+                    <li><a href="badges.html">Badges</a></li>
+                    <li><a href="About.html">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="auth-buttons">
+                <button class="btn btn-outline" id="loginBtn">Log In</button>
+                <button class="btn btn-primary" id="signupBtn">Sign Up</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="admin-section">
+        <div class="admin-container">
+            <div class="admin-header">
+                <h1><i class="fas fa-cog"></i> Admin Dashboard</h1>
+                <p>Manage animals, quizzes, users and view statistics</p>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="switchTab('dashboard')">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </button>
+                <button class="tab-btn" onclick="switchTab('animals')">
+                    <i class="fas fa-paw"></i> Animals
+                </button>
+                <button class="tab-btn" onclick="switchTab('quizzes')">
+                    <i class="fas fa-brain"></i> Quizzes
+                </button>
+                <button class="tab-btn" onclick="switchTab('users')">
+                    <i class="fas fa-users"></i> Users
+                </button>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard-tab" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="icon"><i class="fas fa-paw"></i></div>
+                        <h3>Total Animals</h3>
+                        <div class="value" id="totalAnimals">0</div>
+                        <p>Species in database</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon"><i class="fas fa-brain"></i></div>
+                        <h3>Total Quizzes</h3>
+                        <div class="value" id="totalQuizzes">0</div>
+                        <p>Available quizzes</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon"><i class="fas fa-users"></i></div>
+                        <h3>Total Users</h3>
+                        <div class="value" id="totalUsers">0</div>
+                        <p>Registered learners</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon"><i class="fas fa-trophy"></i></div>
+                        <h3>Badges Earned</h3>
+                        <div class="value" id="totalBadgesEarned">0</div>
+                        <p>Total achievements</p>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <h2><i class="fas fa-chart-bar"></i> Recent Activity</h2>
+                    <p style="color: var(--dark); opacity: 0.7;">Coming soon: Recent quiz attempts, new user signups,
+                        and system activity</p>
+                </div>
+            </div>
+
+            <!-- Animals Management Tab -->
+            <div id="animals-tab" class="tab-content">
+                <div class="content-card">
+                    <h2><i class="fas fa-plus-circle"></i> Add New Animal</h2>
+                    <form id="animalForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="animalName">Animal Name *</label>
+                                <input type="text" id="animalName" required placeholder="e.g., African Wild Dog">
+                            </div>
+                            <div class="form-group">
+                                <label for="scientificName">Scientific Name</label>
+                                <input type="text" id="scientificName" placeholder="e.g., Lycaon pictus">
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="category">Category *</label>
+                                <select id="category" required>
+                                    <option value="">Select Category</option>
+                                    <option value="Mammal">Mammal</option>
+                                    <option value="Bird">Bird</option>
+                                    <option value="Reptile">Reptile</option>
+                                    <option value="Amphibian">Amphibian</option>
+                                    <option value="Fish">Fish</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="conservation">Conservation Status *</label>
+                                <select id="conservation" required>
+                                    <option value="">Select Status</option>
+                                    <option value="Least Concern">Least Concern</option>
+                                    <option value="Near Threatened">Near Threatened</option>
+                                    <option value="Vulnerable">Vulnerable</option>
+                                    <option value="Endangered">Endangered</option>
+                                    <option value="Critically Endangered">Critically Endangered</option>
+                                    <option value="Extinct in Wild">Extinct in Wild</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="habitat">Habitat</label>
+                                <input type="text" id="habitat" placeholder="e.g., Savannas, grasslands">
+                            </div>
+                            <div class="form-group">
+                                <label for="diet">Diet</label>
+                                <input type="text" id="diet" placeholder="e.g., Carnivore">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <textarea id="description" placeholder="Enter detailed description..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="imageUrl">Image URL</label>
+                            <input type="text" id="imageUrl" placeholder="https://example.com/image.jpg">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            <i class="fas fa-plus"></i> Add Animal
+                        </button>
+                    </form>
+                </div>
+
+                <div class="content-card">
+                    <h2><i class="fas fa-list"></i> All Animals</h2>
+                    <div id="animalsTableContainer" class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="animalsTableBody">
+                                <tr>
+                                    <td colspan="5">
+                                        <div class="empty-state">
+                                            <i class="fas fa-paw"></i>
+                                            <p>Loading animals...</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quizzes Management Tab -->
+            <div id="quizzes-tab" class="tab-content">
+                <div class="content-card">
+                    <h2><i class="fas fa-clipboard-list"></i> Quiz Management</h2>
+                    <p style="color: var(--dark); opacity: 0.7; margin-bottom: 20px;">
+                        Manage quizzes, questions, and difficulty levels
+                    </p>
+                    <div id="quizzesTableContainer" class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Difficulty</th>
+                                    <th>Questions</th>
+                                    <th>Passing Score</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quizzesTableBody">
+                                <tr>
+                                    <td colspan="6">
+                                        <div class="empty-state">
+                                            <i class="fas fa-brain"></i>
+                                            <p>Loading quizzes...</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Management Tab -->
+            <div id="users-tab" class="tab-content">
+                <div class="content-card">
+                    <h2><i class="fas fa-users-cog"></i> User Management</h2>
+                    <p style="color: var(--dark); opacity: 0.7; margin-bottom: 20px;">
+                        View and manage registered users
+                    </p>
+                    <div id="usersTableContainer" class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Total Points</th>
+                                    <th>Joined</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr>
+                                    <td colspan="6">
+                                        <div class="empty-state">
+                                            <i class="fas fa-users"></i>
+                                            <p>Loading users...</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container footer-content">
+            <div class="logo">
+                <i class="fas fa-paw"></i>
+                <span>SafariLearn</span>
+            </div>
+            <p>Empowering wildlife education through interactive learning</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+            <p>&copy; 2025 SafariLearn. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/Index.js"></script>
+    <script>
+        // Protect Admin page
+        Auth.protectPage();
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.closest('.tab-btn').classList.add('active');
+
+            // Load data for the tab
+            if (tabName === 'dashboard') loadDashboardStats();
+            if (tabName === 'animals') loadAnimals();
+            if (tabName === 'quizzes') loadQuizzes();
+            if (tabName === 'users') loadUsers();
+        }
+
+        // Load animals
+        async function loadAnimals() {
+            try {
+                const response = await fetch('../php/get_animals.php');
+                const result = await response.json();
+
+                const tbody = document.getElementById('animalsTableBody');
+
+                if (result.success && result.data.length > 0) {
+                    tbody.innerHTML = result.data.map(animal => `
+                        <tr>
+                            <td>${animal.id}</td>
+                            <td><strong>${animal.name}</strong></td>
+                            <td>${animal.category || 'N/A'}</td>
+                            <td>${animal.conservation_status || 'N/A'}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-small btn-view" onclick="viewAnimal(${animal.id})">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-small btn-edit" onclick="editAnimal(${animal.id})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn-small btn-delete" onclick="deleteAnimal(${animal.id}, '${animal.name}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = `
+                        <tr><td colspan="5">
+                            <div class="empty-state">
+                                <i class="fas fa-paw"></i>
+                                <p>No animals found</p>
+                            </div>
+                        </td></tr>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading animals:', error);
+            }
+        }
+
+        // Load quizzes
+        async function loadQuizzes() {
+            try {
+                const response = await fetch('../php/get_quizzes.php');
+                const result = await response.json();
+
+                const tbody = document.getElementById('quizzesTableBody');
+
+                if (result.success && result.data.length > 0) {
+                    tbody.innerHTML = result.data.map(quiz => `
+                        <tr>
+                            <td>${quiz.id}</td>
+                            <td><strong>${quiz.title}</strong></td>
+                            <td><span class="badge difficulty-${quiz.difficulty}">${quiz.difficulty}</span></td>
+                            <td>${quiz.total_questions || 0}</td>
+                            <td>${quiz.passing_score}%</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-small btn-view" onclick="viewQuiz(${quiz.id})">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-small btn-edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = `
+                        <tr><td colspan="6">
+                            <div class="empty-state">
+                                <i class="fas fa-brain"></i>
+                                <p>No quizzes found</p>
+                            </div>
+                        </td></tr>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading quizzes:', error);
+            }
+        }
+
+        // Load users
+        async function loadUsers() {
+            try {
+                const response = await fetch('../php/admin_users.php?type=all');
+                const result = await response.json();
+
+                const tbody = document.getElementById('usersTableBody');
+
+                if (result.success && result.data.length > 0) {
+                    tbody.innerHTML = result.data.map(user => {
+                        const joinDate = new Date(user.created_at).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric'
+                        });
+
+                        return `
+                            <tr>
+                                <td>${user.id}</td>
+                                <td><strong>${user.username}</strong></td>
+                                <td>${user.email}</td>
+                                <td>${user.total_points || 0}</td>
+                                <td>${joinDate}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-small btn-view" onclick="viewUser(${user.id})">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                } else {
+                    tbody.innerHTML = `
+                        <tr><td colspan="6">
+                            <div class="empty-state">
+                                <i class="fas fa-users"></i>
+                                <p>No users found</p>
+                            </div>
+                        </td></tr>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading users:', error);
+                const tbody = document.getElementById('usersTableBody');
+                tbody.innerHTML = `
+                    <tr><td colspan="6">
+                        <div class="empty-state">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>Error loading users</p>
+                        </div>
+                    </td></tr>
+                `;
+            }
+        }
+
+        // Load dashboard statistics (enhanced)
+        async function loadDashboardStats() {
+            try {
+                // Load animals count
+                const animalsRes = await fetch('../php/get_animals.php');
+                const animalsData = await animalsRes.json();
+                document.getElementById('totalAnimals').textContent = animalsData.success ? animalsData.data.length : 0;
+
+                // Load quizzes count
+                const quizzesRes = await fetch('../php/get_quizzes.php');
+                const quizzesData = await quizzesRes.json();
+                document.getElementById('totalQuizzes').textContent = quizzesData.success ? quizzesData.data.length : 0;
+
+                // Load user statistics
+                const usersRes = await fetch('../php/admin_users.php?type=stats');
+                const usersData = await usersRes.json();
+                if (usersData.success) {
+                    document.getElementById('totalUsers').textContent = usersData.stats.total_users || 0;
+                    document.getElementById('totalBadgesEarned').textContent = usersData.stats.total_badges_earned || 0;
+                }
+            } catch (error) {
+                console.error('Error loading dashboard stats:', error);
+            }
+        }
+
+        // View user details
+        function viewUser(id) {
+            Swal.fire({
+                title: 'Loading user details...',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            fetch(`../php/admin_users.php?type=single&id=${id}`)
+                .then(res => res.json())
+                .then(result => {
+                    if (result.success) {
+                        const user = result.user;
+                        Swal.fire({
+                            title: `<i class="fas fa-user"></i> ${user.username}`,
+                            html: `
+                                <div style="text-align: left; padding: 20px;">
+                                    <p><strong>Email:</strong> ${user.email}</p>
+                                    <p><strong>Total Points:</strong> ${user.total_points || 0}</p>
+                                    <p><strong>Quizzes Taken:</strong> ${result.quizzes.length}</p>
+                                    <p><strong>Badges Earned:</strong> ${result.badges.length}</p>
+                                    <p><strong>Member Since:</strong> ${new Date(user.created_at).toLocaleDateString()}</p>
+                                </div>
+                            `,
+                            icon: 'info',
+                            confirmButtonColor: '#2a6b44'
+                        });
+                    } else {
+                        throw new Error(result.message);
+                    }
+                })
+                .catch(error => {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: error.message || 'Failed to load user details',
+                        confirmButtonColor: '#2a6b44'
+                    });
+                });
+        }
+
+        // Animal form submission
+        document.getElementById('animalForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = {
+                name: document.getElementById('animalName').value,
+                scientific_name: document.getElementById('scientificName').value,
+                category: document.getElementById('category').value,
+                conservation_status: document.getElementById('conservation').value,
+                habitat: document.getElementById('habitat').value,
+                diet: document.getElementById('diet').value,
+                description: document.getElementById('description').value,
+                image_url: document.getElementById('imageUrl').value
+            };
+
+            try {
+                const response = await fetch('../php/save_animal.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success!',
+                        text: 'Animal added successfully!',
+                        confirmButtonColor: '#2a6b44'
+                    });
+                    document.getElementById('animalForm').reset();
+                    loadAnimals();
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: error.message || 'Failed to add animal',
+                    confirmButtonColor: '#2a6b44'
+                });
+            }
+        });
+
+        // View animal
+        function viewAnimal(id) {
+            window.location.href = `AnimalProfile.html?id=${id}`;
+        }
+
+        // Edit animal
+        async function editAnimal(id) {
+            try {
+                // Fetch animal data
+                const response = await fetch(`../php/manage_animal.php?id=${id}`);
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.message);
+                }
+
+                const animal = result.animal;
+
+                // Show edit form in popup
+                const { value: formValues } = await Swal.fire({
+                    title: '<i class="fas fa-edit"></i> Edit Animal',
+                    html: `
+                        <div style="text-align: left; max-height: 500px; overflow-y: auto;">
+                            <div class="form-group">
+                                <label>Animal Name *</label>
+                                <input type="text" id="edit-name" class="swal2-input" value="${animal.name}" placeholder="Animal Name" style="width: 90%;">
+                            </div>
+                            <div class="form-group">
+                                <label>Scientific Name</label>
+                                <input type="text" id="edit-scientific" class="swal2-input" value="${animal.scientific_name || ''}" placeholder="Scientific Name" style="width: 90%;">
+                            </div>
+                            <div class="form-group">
+                                <label>Category *</label>
+                                <select id="edit-category" class="swal2-input" style="width: 90%;">
+                                    <option value="Mammal" ${animal.category === 'Mammal' ? 'selected' : ''}>Mammal</option>
+                                    <option value="Bird" ${animal.category === 'Bird' ? 'selected' : ''}>Bird</option>
+                                    <option value="Reptile" ${animal.category === 'Reptile' ? 'selected' : ''}>Reptile</option>
+                                    <option value="Amphibian" ${animal.category === 'Amphibian' ? 'selected' : ''}>Amphibian</option>
+                                    <option value="Fish" ${animal.category === 'Fish' ? 'selected' : ''}>Fish</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Conservation Status *</label>
+                                <select id="edit-conservation" class="swal2-input" style="width: 90%;">
+                                    <option value="Least Concern" ${animal.conservation_status === 'Least Concern' ? 'selected' : ''}>Least Concern</option>
+                                    <option value="Near Threatened" ${animal.conservation_status === 'Near Threatened' ? 'selected' : ''}>Near Threatened</option>
+                                    <option value="Vulnerable" ${animal.conservation_status === 'Vulnerable' ? 'selected' : ''}>Vulnerable</option>
+                                    <option value="Endangered" ${animal.conservation_status === 'Endangered' ? 'selected' : ''}>Endangered</option>
+                                    <option value="Critically Endangered" ${animal.conservation_status === 'Critically Endangered' ? 'selected' : ''}>Critically Endangered</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Habitat</label>
+                                <input type="text" id="edit-habitat" class="swal2-input" value="${animal.habitat || ''}" placeholder="Habitat" style="width: 90%;">
+                            </div>
+                            <div class="form-group">
+                                <label>Diet</label>
+                                <input type="text" id="edit-diet" class="swal2-input" value="${animal.diet || ''}" placeholder="Diet" style="width: 90%;">
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea id="edit-description" class="swal2-textarea" placeholder="Description" style="width: 90%;">${animal.description || ''}</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Image URL</label>
+                                <input type="text" id="edit-image" class="swal2-input" value="${animal.image_url || ''}" placeholder="Image URL" style="width: 90%;">
+                            </div>
+                        </div>
+                    `,
+                    width: '700px',
+                    showCancelButton: true,
+                    confirmButtonText: '<i class="fas fa-save"></i> Save Changes',
+                    cancelButtonText: 'Cancel',
+                    confirmButtonColor: '#2a6b44',
+                    preConfirm: () => {
+                        const name = document.getElementById('edit-name').value;
+                        const category = document.getElementById('edit-category').value;
+                        const conservation = document.getElementById('edit-conservation').value;
+
+                        if (!name || !category || !conservation) {
+                            Swal.showValidationMessage('Please fill in all required fields');
+                            return false;
+                        }
+
+                        return {
+                            id: id,
+                            name: name,
+                            scientific_name: document.getElementById('edit-scientific').value,
+                            category: category,
+                            conservation_status: conservation,
+                            habitat: document.getElementById('edit-habitat').value,
+                            diet: document.getElementById('edit-diet').value,
+                            description: document.getElementById('edit-description').value,
+                            image_url: document.getElementById('edit-image').value
+                        };
+                    }
+                });
+
+                if (formValues) {
+                    // Update animal
+                    const updateResponse = await fetch('../php/manage_animal.php', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formValues)
+                    });
+
+                    const updateResult = await updateResponse.json();
+
+                    if (updateResult.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Updated!',
+                            text: updateResult.message,
+                            confirmButtonColor: '#2a6b44'
+                        });
+                        loadAnimals();
+                    } else {
+                        throw new Error(updateResult.message);
+                    }
+                }
+
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: error.message || 'Failed to edit animal',
+                    confirmButtonColor: '#2a6b44'
+                });
+            }
+        }
+
+        // Delete animal
+        async function deleteAnimal(id, name) {
+            const result = await Swal.fire({
+                icon: 'warning',
+                title: 'Delete Animal?',
+                html: `
+                    Are you sure you want to delete <strong>"${name}"</strong>?<br>
+                    <span style="color: #f44336;">This action cannot be undone!</span>
+                `,
+                showCancelButton: true,
+                confirmButtonColor: '#f44336',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: '<i class="fas fa-trash"></i> Yes, Delete It!',
+                cancelButtonText: 'Cancel'
+            });
+
+            if (result.isConfirmed) {
+                try {
+                    const response = await fetch('../php/manage_animal.php', {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id: id })
+                    });
+
+                    const deleteResult = await response.json();
+
+                    if (deleteResult.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Deleted!',
+                            text: deleteResult.message,
+                            confirmButtonColor: '#2a6b44'
+                        });
+                        loadAnimals();
+                    } else {
+                        throw new Error(deleteResult.message);
+                    }
+
+                } catch (error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: error.message || 'Failed to delete animal',
+                        confirmButtonColor: '#2a6b44'
+                    });
+                }
+            }
+        }
+
+        // View quiz
+        function viewQuiz(id) {
+            window.location.href = `quizzes.html`;
+        }
+
+        // Initialize dashboard on load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDashboardStats();
+            loadAnimals();
+        });
+    </script>
+    <script src="../js/mobile-menu.js"></script>
+</body>
+
+</html>
